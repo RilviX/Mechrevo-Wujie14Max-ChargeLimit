@@ -12,6 +12,8 @@ namespace Dove4 {
             bool armed=false;
             int result=live?Firmware.Run(80,delegate{
                 if(Policy.Mode()!="auto")return false;
+                // Flush the marker before calling the setter. If this process exits
+                // before it verifies the new thresholds, the next run must stop.
                 using(var f=new FileStream(Policy.Pending,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
                     f.WriteByte(1);f.Flush(true);
                 }
@@ -21,6 +23,7 @@ namespace Dove4 {
             string tag=mode=="check"?"只读演练":(live?"自动检查":"未接电源");
             bool success=result==(Firmware.Applied+Firmware.At80);
             bool unknown=result==7 || result==12 || (result&~65535)==Firmware.Unconfirmed;
+            // An unexpected starting pair can block a write before the agent arms it.
             if(unknown && live && !armed){
                 using(var f=new FileStream(Policy.Pending,FileMode.CreateNew,FileAccess.Write))f.WriteByte(1);
             }

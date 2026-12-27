@@ -32,6 +32,8 @@ namespace Dove4 {
             }
             return true;
         }
+        // Mode.txt records the format ID, user SID, requested mode and agent hash.
+        // A pending write takes precedence over a valid mode until the user investigates.
         public static string Mode(){
             if(!Directory.Exists(Folder))return "off";
             if(!SafeFolder() || !File.Exists(Agent) || !File.Exists(Config))return "error";
