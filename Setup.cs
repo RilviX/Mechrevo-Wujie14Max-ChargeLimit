@@ -28,6 +28,8 @@ namespace Dove4 {
             d.Settings.WakeToRun=false;
             d.Settings.AllowDemandStart=true;
             d.Settings.Hidden=false;
+            // Allow time for sign-in and for AC readings to settle after a power change.
+            // Enabling either mode also starts the task immediately in Request().
             dynamic login=d.Triggers.Create(9);
             login.UserId=Policy.User;
             login.Delay="PT20S";
@@ -71,6 +73,7 @@ namespace Dove4 {
             if(cfg.Length<2 || cfg[0]!=Policy.Id || cfg[1]!=Policy.User)return false;
             return true;
         }
+        // Removing the task clears its local state but leaves firmware thresholds intact.
         static void Remove(dynamic folder,dynamic old){
             if(old!=null){
                 if(!OwnTask(old) || !DirectoryOwned())throw new InvalidOperationException("同名任务不属于当前安装。");
