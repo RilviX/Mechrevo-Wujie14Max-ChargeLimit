@@ -4,6 +4,8 @@ namespace Dove4 {
         DateTimeOffset? last,zero;
         bool chargedBelow;
         public bool Stopped;
+        // Require evidence of charging below 80% before timing a stretch at 80% and 0 W.
+        // A missing reading or a gap over 45 seconds breaks the observation window.
         public string Update(Reading r) {
             if(r.AC!=true || r.Level<0 || !r.Rate.HasValue || (last.HasValue &&
               (r.When<last.Value || (r.When-last.Value).TotalSeconds>45))) {
