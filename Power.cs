@@ -8,6 +8,8 @@ namespace Dove4 {
         public DateTimeOffset When = DateTimeOffset.Now;
         public int Level = -1;
         public bool? AC;
+        // Battery power in mW. Positive values mean charging, negative values mean
+        // discharging. Keep missing samples distinct from a measured zero.
         public int? Rate;
         public string Mode {
             get {
@@ -57,6 +59,8 @@ namespace Dove4 {
             }
             Battery b;
             if(CallNtPowerInformation(5,IntPtr.Zero,0,out b,(uint)Marshal.SizeOf(typeof(Battery)))==0 && b.Present!=0) {
+                // The adapter can change state between the two Windows API calls.
+                // Discard the rate if the calls disagree about AC power.
                 if(x.AC.HasValue && x.AC.Value!=(b.Online!=0)) return x;
                 x.AC=b.Online!=0;
                 if(x.Level<0 && b.Capacity>0 && b.Capacity!=uint.MaxValue && b.Remaining<=b.Capacity)
