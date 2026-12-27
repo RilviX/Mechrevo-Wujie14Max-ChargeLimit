@@ -1,11 +1,16 @@
+# Local builds and release archives
 *.exe
 *.pdb
 *.zip
+
+# Battery samples and per-user task state
 *.csv
 *.log
 Mode.txt
 Pending.txt
 Events.txt
+
+# IDE and compiler output
 .vs/
 bin/
 obj/

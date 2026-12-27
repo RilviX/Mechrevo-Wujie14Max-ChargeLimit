@@ -1,3 +1,5 @@
+# Build in a separate checkout. Each run replaces the local executables.
+# Compile the agent first so the desktop app can embed the file it installs.
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
@@ -11,6 +13,7 @@ try {
     if ($LASTEXITCODE) { throw 'App build failed' }
     & "$fx\csc.exe" /nologo /codepage:65001 /platform:x64 /optimize+ /out:Check.exe @ref Power.cs Check.cs Firmware.cs Observation.cs Policy.cs Setup.cs
     if ($LASTEXITCODE) { throw 'Check build failed' }
+    # The default suite uses simulated firmware and one live Windows power sample.
     .\Check.exe
     if ($LASTEXITCODE) { throw 'Power read or tests failed' }
 } finally { Pop-Location }
