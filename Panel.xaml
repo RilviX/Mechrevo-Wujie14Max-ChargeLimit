@@ -94,6 +94,7 @@
     <Grid Margin="0,10,0,0" Height="65">
      <Border BorderBrush="#DCE9E7" BorderThickness="0,1,0,1"/>
      <Border Height="1" Background="#E9F0EF"/>
+     <!-- Keep the charge and discharge colors below in sync with PanelApp.Plot. -->
      <Canvas Name="Chart" ClipToBounds="True"/>
      <TextBlock Name="ChartNote" HorizontalAlignment="Center" VerticalAlignment="Center" Background="White" Foreground="#557370" Padding="8,4"/>
     </Grid>

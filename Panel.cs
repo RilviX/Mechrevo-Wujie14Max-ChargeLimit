@@ -154,6 +154,8 @@ namespace Dove4 {
             if(tray!=null)tray.Text="无界 · "+Label("Level").Text+"  "+x.Mode+"  "+x.Watts;
             Plot(x);
         }
+        // The chart shows absolute watts. Keep the sign in the CSV (mW) and
+        // break the line at direction changes so the colors stay unambiguous.
         void Plot(Reading last) {
             var canvas=(Canvas)w.FindName("Chart");
             canvas.Children.Clear();
