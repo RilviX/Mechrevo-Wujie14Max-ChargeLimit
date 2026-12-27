@@ -55,6 +55,8 @@ namespace Dove4 {
                 }
             }
         }
+        // Bits 0-15 hold the status. Bits 16-23 and 24-31 hold the lower and upper
+        // thresholds. The packed value 0x504F therefore represents 79 / 80.
         static int Decode(ulong raw){
             if((raw&0xFFFFFFFF0000FFFFUL)!=0) throw new InvalidOperationException("Status");
             return (int)((raw>>16)&0xffff);
@@ -82,6 +84,8 @@ namespace Dove4 {
             try{
                 if((auto && target!=80) || (target!=0 && target!=80 && target!=100))return 6;
                 int before=read();
+                // Zero requests a read here. Sending zero to the Rev02 setter would
+                // wrap the lower threshold to 255 instead of restoring 0 / 0.
                 if(target==0)return Read+before;
                 int expected=target==80?At80:At100;
                 if(before==expected)return Read+before;
@@ -89,6 +93,7 @@ namespace Dove4 {
                 if((target==80 && before!=0 && before!=At100) || (target==100 && before!=At80))return 7;
                 if(!online())return 8;
                 if(!approve(before,target))return 9;
+                // The user may have unplugged the laptop while the prompt was open.
                 if(read()!=before || !online())return 10;
                 attempted=true;
                 bool accepted=false;
