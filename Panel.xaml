@@ -21,7 +21,7 @@
  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="24,18,24,16">
   <DockPanel Margin="0,0,0,16">
    <Border DockPanel.Dock="Right" VerticalAlignment="Center" Background="#DCEDE6" CornerRadius="12" Padding="11,5">
-    <TextBlock Foreground="#136748" FontSize="12" Text="Dove4   /   Rev02     ·     2.0"/>
+    <TextBlock Foreground="#136748" FontSize="12" Text="Dove4   /   Rev02     ·     2.1"/>
    </Border>
    <TextBlock FontSize="21" FontWeight="SemiBold" Text="无界电池管家"/>
   </DockPanel>
@@ -60,7 +60,7 @@
        <TextBlock DockPanel.Dock="Right" Name="AutoStatus" Text="未开启" FontSize="12" Foreground="#097757"/>
        <TextBlock FontWeight="SemiBold" Text="自动限充"/>
       </DockPanel>
-      <TextBlock Name="AutoHint" Margin="0,8,0,12" Height="42" LineHeight="20" TextWrapping="Wrap" Foreground="#41615E" Text="登录或接入电源时检查，运行后退出。可先只读演练，确认触发后再开启。"/>
+      <TextBlock Name="AutoHint" Margin="0,8,0,12" Height="42" LineHeight="20" TextWrapping="Wrap" Foreground="#41615E" Text="登录、插电、睡眠、唤醒及每 10 分钟检查。可先只读演练，确认触发后再开启。"/>
       <UniformGrid Columns="3">
        <Button Name="AutoOff" Content="关闭" Margin="0,0,5,0"/>
        <Button Name="AutoCheck" Content="只读演练" Margin="2,0"/>

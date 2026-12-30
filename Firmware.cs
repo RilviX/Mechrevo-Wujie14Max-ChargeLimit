@@ -66,9 +66,12 @@ namespace Dove4 {
             if(v!=sample()) throw new InvalidOperationException("Unstable");
             return v;
         }
-        static bool Connected(){
+        static bool Connected(bool automatic){
             var r=Power.Read();
-            return r.AC==true && r.Level>=0 && r.Level<=100;
+            return Eligible(r,automatic);
+        }
+        static bool Eligible(Reading r,bool automatic){
+            return r.AC.HasValue && (automatic || r.AC.Value) && r.Level>=0 && r.Level<=100;
         }
         static string Pair(int p){return (p&255)+" / "+((p>>8)&255);}
         static bool Confirm(int before,int target){
@@ -121,11 +124,11 @@ namespace Dove4 {
                             foreach(ManagementObject row in rows)using(row){
                                 if(!true.Equals(row["Active"]))return 5;
                                 bool auto=arm!=null;
-                                return Transaction(target,()=>Twice(()=>Decode(Invoke(row,Get,0))),Connected,
+                                return Transaction(target,()=>Twice(()=>Decode(Invoke(row,Get,0))),()=>Connected(auto),
                                     (before,limit)=>auto ? (before==0 && limit==80) : Confirm(before,limit),
                                     t=>{
                                         if(t!=80 && t!=100)throw new InvalidOperationException();
-                                        if(auto && (t!=80 || !arm() || !Connected()))throw new InvalidOperationException();
+                                        if(auto && (t!=80 || !arm() || !Connected(true)))throw new InvalidOperationException();
                                         return Invoke(row,Set,(ulong)t);
                                     },auto);
                             }
@@ -155,6 +158,8 @@ namespace Dove4 {
             return "进程未正常返回。请只读取核查，勿重复设置。";
         }
         internal static void Test(){
+            var dc=new Reading{AC=false,Level=94};
+            if(!Eligible(dc,true)||Eligible(dc,false)||Eligible(new Reading{Level=94},true)||Eligible(new Reading{AC=false},true))throw new Exception("Power guard");
             if(Decode(0x504f0000)!=At80 || Decode(0x64630000)!=At100 || Decode(0xff0000)!=255)throw new Exception("Decode");
             bool rejected=false;
             try{Decode(2);}catch(InvalidOperationException){rejected=true;}

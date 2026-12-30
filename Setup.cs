@@ -36,6 +36,14 @@ namespace Dove4 {
             dynamic plugin=d.Triggers.Create(0);
             plugin.Subscription="<QueryList><Query Id=\"0\" Path=\"System\"><Select Path=\"System\">"+Filter+"</Select></Query></QueryList>";
             plugin.Delay="PT6S";
+            dynamic timer=d.Triggers.Create(1);
+            timer.StartBoundary=DateTime.Now.AddMinutes(10).ToString("yyyy-MM-ddTHH:mm:ss",System.Globalization.CultureInfo.InvariantCulture);
+            timer.Repetition.Interval="PT10M";
+            foreach(string ids in new[]{"EventID=42 or EventID=506","EventID=107 or EventID=507"}){
+                dynamic evt=d.Triggers.Create(0);
+                evt.Subscription=plugin.Subscription.Replace(Filter,"*[System[Provider[@Name='Microsoft-Windows-Kernel-Power'] and ("+ids+")]]");
+                if(ids.Contains("107"))evt.Delay="PT5S";
+            }
             dynamic action=d.Actions.Create(0);
             action.Path=Policy.Agent;
             action.Arguments="--event";
@@ -72,8 +80,8 @@ namespace Dove4 {
             string[] cfg=File.ReadAllLines(Policy.Config);
             if(cfg.Length<2 || cfg[0]!=Policy.Id || cfg[1]!=Policy.User)return false;
             return true;
-        }
         // Removing the task clears its local state but leaves firmware thresholds intact.
+        }
         static void Remove(dynamic folder,dynamic old){
             if(old!=null){
                 if(!OwnTask(old) || !DirectoryOwned())throw new InvalidOperationException("同名任务不属于当前安装。");
@@ -119,6 +127,25 @@ namespace Dove4 {
                     throw;
                 }
             }
+            if(exists && old!=null && File.ReadAllLines(Policy.Config)[3]=="CF7FEC1C177F711D436BA3709A1BA50C128F3038C3169A7139175DF5A61BBD6D"){
+                if(old.State==4)return 23;
+                var previous=File.ReadAllBytes(Policy.Agent);
+                var config=File.ReadAllLines(Policy.Config);
+                bool enabled=old.Enabled;
+                old.Enabled=false;
+                try{
+                    using(Stream src=Image())
+                    using(var dest=File.Open(Policy.Agent,FileMode.Create,FileAccess.Write,FileShare.None))src.CopyTo(dest);
+                    using(var f=File.OpenRead(Policy.Agent))if(Policy.Hash(f)!=Expected())throw new IOException();
+                    File.WriteAllLines(Policy.Config,new[]{Policy.Id,Policy.User,mode,Expected()});
+                    old=folder.RegisterTaskDefinition(Policy.TaskName,Definition(s),4,Policy.User,null,3,null);
+                }catch{
+                    File.WriteAllBytes(Policy.Agent,previous);
+                    File.WriteAllLines(Policy.Config,config);
+                    old.Enabled=enabled;
+                    throw;
+                }
+            }
             using(var f=File.OpenRead(Policy.Agent))if(Policy.Hash(f)!=Expected())return 26;
             if(old==null){
                 try{old=folder.RegisterTaskDefinition(Policy.TaskName,Definition(s),2,Policy.User,null,3,null);}
@@ -134,9 +161,9 @@ namespace Dove4 {
             if(!Policy.Admin)return 2;
             if(mode!="auto" && mode!="off" && mode!="check")return 24;
             string text=mode=="off"?
-                "移除本工具的登录与插电任务、后台程序和自动记录。不会更改当前阈值。若要回到 0 / 0，请停用后拔电、完整关机并开机复查。":
-                "为当前用户在 Windows 任务计划程序创建或更新 Dove4Charge-Rev02。任务以本账户的管理员权限在登录、接电时运行一次，不保存密码。程序和最近 100 条记录保存在 Program Files 下的 Dove4Charge。\\n\\n"+
-                (mode=="check"?"只读演练只查询电量和阈值，不写入。":"自动 80% 会在本次开启及此后登录或插电时检查。在接通电源且阈值为 0 / 0 时，无需再次确认就会设置 79 / 80。仅在此机器上做过一次关机恢复验证。要取消请先选关闭。");
+                "移除本工具的限充检查任务、后台程序和自动记录。不会更改当前阈值。若要回到 0 / 0，请停用后拔电、完整关机并开机复查。":
+                "为当前用户在 Windows 任务计划程序创建或更新 Dove4Charge-Rev02。任务以本账户的管理员权限在登录、接电、睡眠和唤醒事件及每 10 分钟检查一次，不保存密码。程序和最近 100 条记录保存在 Program Files 下的 Dove4Charge。\\n\\n"+
+                (mode=="check"?"只读演练只查询电量和阈值，不写入。":"自动 80% 会在电池或外接电源供电时检查。阈值为 0 / 0 时，无需再次确认就会设置 79 / 80。仅在此机器上做过一次关机恢复验证。要取消请先选关闭。");
             if(MessageBox.Show(text.Replace("\\n","\n")+"\n\n是否继续？","Dove4 · "+(mode=="off"?"关闭并移除":mode=="check"?"启用只读演练":"启用自动 80%"),MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No,MessageBoxOptions.DefaultDesktopOnly)!=MessageBoxResult.Yes)return 9;
             try{
                 int code=Policy.Locked(()=>Apply(mode));

@@ -32,9 +32,9 @@ namespace Dove4 {
             try{autoMode=Policy.Mode();}catch{autoMode="error";}
             bool on=autoMode=="auto",probe=autoMode=="check",off=autoMode=="off";
             Label("AutoStatus").Text=on?"自动 80%":probe?"仅记录":off?"未开启":autoMode=="blocked"?"写入已暂停":"请核对安装";
-            Label("AutoHint").Text=on?"登录或接电时检测。只在插电且为 0 / 0 时设置 80%，不用常驻。":
-                probe?"登录或插电时读取并记录阈值，不发送写入。切换为自动后才会限充。":
-                off?"登录或接入电源时检查，运行后退出。可先只读演练，确认触发后再开启。":"请先读取当前阈值并检查记录。自动写入已阻止，可尝试关闭并重新开启。";
+            Label("AutoHint").Text=on?"登录、插电、睡眠、唤醒及每 10 分钟检查。电池供电也会恢复 0 / 0 至 79 / 80。":
+                probe?"按事件和每 10 分钟记录阈值，不发送写入。切换为自动后才会限充。":
+                off?"登录、插电、睡眠、唤醒及每 10 分钟检查。可先只读演练，确认触发后再开启。":"请先读取当前阈值并检查记录。自动写入已阻止，可尝试关闭并重新开启。";
             string[] lines=Entries();
             Label("LastEvent").Text=lines.Length==0?"暂无记录。启用只读演练或自动限充后，在这里查看最近的执行结果。":lines.Last().Replace("  ","\n");
             string[] actions={"AutoOff","AutoCheck","AutoOn"};
@@ -72,7 +72,7 @@ namespace Dove4 {
             Btn("AutoOn").Click+=delegate{Request(102);};
             Btn("AutoOff").Click+=delegate{Request(101);};
             Btn("AutoCheck").Click+=delegate{Request(103);};
-            Btn("Help").Click+=delegate{MessageBox.Show(w,"想回到原始状态时，先选「关闭」并确认，再拔掉电源，完整关机后开机，点击「读取阈值」。本机已验证过一次 0 / 0。普通重启和睡眠的效果未确认。\n\n关闭自动任务不会撤销已经写入的阈值。100% 按钮只在 79 / 80 时可用，预计变成 99 / 100，尚未验证充满。\n\n只读演练会创建登录和接电任务，但不会写入。结束演练请选择「关闭」。自动功能只在本账户登录后生效，关机期间没有软件控制。","恢复与外出充电");};
+            Btn("Help").Click+=delegate{MessageBox.Show(w,"想回到原始状态时，先选「关闭」并确认，再拔掉电源，完整关机后开机，点击「读取阈值」。本机已验证过一次 0 / 0。普通重启和睡眠的效果未确认。\n\n关闭自动任务不会撤销已经写入的阈值。100% 按钮只在 79 / 80 时可用，预计变成 99 / 100，尚未验证充满。\n\n只读演练会创建事件和定时任务，但不会写入。结束演练请选择「关闭」。自动功能只在本账户登录后生效，睡眠事件可能来不及执行，休眠和关机期间软件无法运行。","恢复与外出充电");};
             Btn("Logs").Click+=delegate{ShowLogs();};
             Btn("Export").Click+=delegate{Save();};
             Btn("HideTray").Click+=delegate{Hide();};
@@ -153,9 +153,9 @@ namespace Dove4 {
             Label("Count").Text="已记录 "+history.Count+" 次  ·  每 20 秒";
             if(tray!=null)tray.Text="无界 · "+Label("Level").Text+"  "+x.Mode+"  "+x.Watts;
             Plot(x);
-        }
         // The chart shows absolute watts. Keep the sign in the CSV (mW) and
         // break the line at direction changes so the colors stay unambiguous.
+        }
         void Plot(Reading last) {
             var canvas=(Canvas)w.FindName("Chart");
             canvas.Children.Clear();

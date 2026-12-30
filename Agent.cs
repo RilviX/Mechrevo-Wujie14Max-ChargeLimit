@@ -8,7 +8,7 @@ namespace Dove4 {
             string mode=Policy.Mode();
             if(mode!="check" && mode!="auto")return 41;
             var r=Power.Read();
-            bool live=mode=="auto" && r.AC==true && r.Level>=0;
+            bool live=mode=="auto" && r.AC.HasValue && r.Level>=0 && r.Level<=100;
             bool armed=false;
             int result=live?Firmware.Run(80,delegate{
                 if(Policy.Mode()!="auto")return false;
@@ -20,7 +20,7 @@ namespace Dove4 {
                 armed=true;
                 return true;
             }):Firmware.Run(0);
-            string tag=mode=="check"?"只读演练":(live?"自动检查":"未接电源");
+            string tag=mode=="check"?"只读演练":(live?(r.AC==true?"插电检查":"电池检查"):"电源信息不完整");
             bool success=result==(Firmware.Applied+Firmware.At80);
             bool unknown=result==7 || result==12 || (result&~65535)==Firmware.Unconfirmed;
             // An unexpected starting pair can block a write before the agent arms it.
